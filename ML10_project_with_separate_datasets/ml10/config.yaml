@@ -1,0 +1,14 @@
+# Team-specific settings: the mentor can change these without touching code
+fault_horizon_hours: 24        # placeholder until mentor assigns
+technician_hours_per_day: 8    # placeholder
+hours_per_inspection: 2
+max_false_alarms_per_day: 2.0  # fleet-wide budget used to pick the alert threshold
+inspection_cost: 1
+missed_failure_cost: 25
+seed: 42
+split:                         # time-ordered, with a 1-day gap so labels never cross a boundary
+  train_end: "2015-08-31"
+  val_start: "2015-09-01"
+  val_end: "2015-10-30"
+  test_start: "2015-11-01"
+withheld_machines: [7, 33, 58, 91]   # held-out machines (placeholder, mentor assigns)

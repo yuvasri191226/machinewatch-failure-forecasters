@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MachineWatch | ML-10 Failure Forecaster</title>
+<meta name="claude:search" content="Dark admin-style dashboard with a left sidebar for a predictive-maintenance student project. Shows machine risk alerts, a recall-versus-technician-hours chart, model comparison, inspection scheduling, key factors and safety limits. Views slide horizontally. Offline replay of results on a workshop machine failure dataset.">
+<style>
+:root{--bg:#0b1628;--side:#0f1d33;--card:#14243d;--ink:#f3efe6;--mut:#8fa1bb;--line:#223553;--acc:#f0765f;--blue:#8fb8d8;--gold:#eab84f;--hi:#ef5b5b;--md:#eab84f;--lo:#3fbf8a;box-sizing:border-box}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f2f5fa;--side:#fff;--card:#fff;--ink:#0b1b33;--mut:#5b6b82;--line:#dbe4ef;--blue:#3b7fb0;--gold:#c58f12}}
+:root[data-theme="light"]{--bg:#f2f5fa;--side:#fff;--card:#fff;--ink:#0b1b33;--mut:#5b6b82;--line:#dbe4ef;--blue:#3b7fb0;--gold:#c58f12}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+.app{display:flex;height:100%;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+aside{flex:0 0 232px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 14px 90px;overflow-x:hidden;overflow-y:auto;position:relative}
+.lg{font-size:24px;font-weight:800;letter-spacing:-.5px;text-align:center}.lg small{display:block;font-size:11px;font-weight:600;letter-spacing:.2em;color:var(--mut)}
+.lb{font-size:11px;letter-spacing:.18em;color:var(--mut);margin:22px 10px 6px;border-top:1px solid var(--line);padding-top:16px}
+aside a{display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:12px;color:var(--ink);text-decoration:none;margin:3px 0;cursor:pointer;position:relative;z-index:1}
+aside a.on{background:var(--acc);color:#fff;font-weight:600}aside a:hover:not(.on){background:var(--card)}
+.wv{position:absolute;left:0;bottom:0;width:100%;height:80px;pointer-events:none;z-index:0}
+.mn{flex:1;min-width:0;display:flex;flex-direction:column}
+header{display:flex;gap:12px;align-items:center;padding:14px 24px;border-bottom:1px solid var(--line)}
+header input{flex:1;min-width:0;background:var(--side);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 14px;font:inherit}
+button,select{font:inherit;color:var(--ink);background:var(--side);border:1px solid var(--line);border-radius:12px;padding:9px 14px;cursor:pointer}
+.av{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#0b1628;display:grid;place-items:center;font-weight:800;flex:none}
+#track{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}#track::-webkit-scrollbar{display:none}
+.p{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:24px clamp(16px,3vw,40px) 40px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0}h2{font-size:22px;margin:0 0 4px}.m{color:var(--mut)}.k{color:var(--acc);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:18px}
+.gr{display:grid;gap:16px;margin-bottom:16px}.g2{grid-template-columns:2fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:2fr 1.3fr}
+.c{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0}
+.big{font-size:44px;font-weight:800;line-height:1}.up{display:inline-block;background:#12382c;color:#5fe0a8;border-radius:8px;padding:2px 10px;font-weight:700;font-size:13px}
+.cir{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:8px;margin:14px 0}.cir i{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;margin:0 auto 6px;font-style:normal;font-weight:800;font-size:24px;color:#0b1628}
+.btn{width:100%;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px;font-weight:700}
+.kp{display:flex;justify-content:space-between;align-items:center}.bars{display:flex;gap:4px;align-items:flex-end;height:46px}.bars b{width:7px;border-radius:3px;background:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mut);font-weight:500;padding:10px;background:var(--side)}td{padding:12px 10px;border-bottom:1px solid var(--line)}
+.tag{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;color:#0b1628}.hi{background:var(--hi)}.md{background:var(--md)}.lo{background:var(--lo)}.x{opacity:.4}
+.row{display:flex;align-items:center;gap:10px;margin:9px 0}.row span:first-child{flex:0 0 150px;font-size:14px}.t{flex:1;background:var(--line);border-radius:9px;height:12px;overflow:hidden}.t i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .5s}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chips button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.w{background:var(--card);border-left:4px solid var(--md);border-radius:10px;padding:12px 14px;margin:10px 0}
+.go{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;gap:8px;z-index:4}.go button{width:42px;height:42px;padding:0;border-radius:50%}
+svg text{fill:var(--mut);font-size:11px}.fg img{width:100%;height:auto;border-radius:10px;background:#fff;display:block}.hm{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:520px;margin-top:10px}.hm i{aspect-ratio:1;border-radius:6px;font-style:normal;font-size:10px;display:grid;place-items:center;color:#0b1628}.chips input{background:var(--side);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:7px 10px;font:inherit}
+@media(max-width:900px){.g2,.g4,.g3{grid-template-columns:1fr}.app{flex-direction:column}aside{flex:none;flex-direction:row;padding:8px;overflow-x:auto;overflow-y:hidden;gap:4px;align-items:center;border-right:0;padding-bottom:8px;border-bottom:1px solid var(--line)}.lg,.lb,.wv{display:none}aside a{white-space:nowrap;padding:8px 12px;margin:0}header{padding:10px 12px}.go{display:none}}
+
+.login{position:fixed;inset:0;z-index:20;display:grid;grid-template-columns:1.1fr 1fr;background:var(--bg);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);overflow:auto}.login.off{display:none}
+.lbrand{background:var(--side);border-right:1px solid var(--line);padding:48px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.lbrand h2{font-size:clamp(30px,3.6vw,46px);line-height:1.1;margin:18px 0 10px}.lbrand .wv{height:140px}
+.lform{display:grid;place-items:center;padding:28px}.lcard{width:100%;max-width:400px}
+.lcard label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}.lcard input[type=text],.lcard input[type=password]{width:100%;background:var(--side);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit}
+.lcard input:focus{outline:2px solid var(--acc);outline-offset:1px}.pw{position:relative}.pw button{position:absolute;right:6px;top:5px;padding:6px 10px;border-radius:8px;font-size:13px}
+.err{color:var(--hi);min-height:22px;font-size:14px;margin:10px 0 2px}.shake{animation:sk .35s}@keyframes sk{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.demo{border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:18px;font-size:13px;color:var(--mut)}.demo button{padding:5px 10px;font-size:12px;margin:6px 6px 0 0}
+@media(max-width:800px){.login{grid-template-columns:1fr}.lbrand{display:none}}
+</style></head><body><div class="login" id="lg"><div class="lbrand"><div class="lg" style="text-align:left;font-size:28px">Machine<span style="color:var(--acc)">Watch</span><small style="text-align:left">ML-10 · MAINTENANCE STUDIO</small></div>
+<h2>Warn early. Inspect smart. Never over-promise.</h2><p class="m">Predictive maintenance for workshop machines. Alerts support a human decision and never control equipment.</p>
+<svg class="wv" viewBox="0 0 232 80" preserveAspectRatio="none" style="position:absolute;left:0;bottom:0;width:100%"><path d="M0 30Q40 10 90 28T232 14V80H0Z" fill="#8fb8d8" opacity=".55"/><path d="M0 52Q60 34 120 52T232 42V80H0Z" fill="#eab84f"/></svg></div>
+<div class="lform"><form class="lcard" id="lf" autocomplete="on"><div class="k">Welcome back</div><h2 style="font-size:30px">Sign in</h2><div class="m">Use your workshop account to open the dashboard.</div>
+<label for="em">Email</label><input id="em" type="text" inputmode="email" autocomplete="username" placeholder="you@workshop.local">
+<label for="pw">Password</label><div class="pw"><input id="pw" type="password" autocomplete="current-password" placeholder="Enter password"><button type="button" id="sp">Show</button></div>
+<label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:14px"><input type="checkbox" id="rm"> Remember my email</label>
+<div class="err" id="er" role="alert"></div><button class="btn" id="sb2" type="submit">Sign in  ›</button>
+<div class="demo">Demo accounts (password <b>ml10demo</b>). This is a front-end demo only, not real security.<br><button type="button" data-u="technician@ml10.local">Use technician</button><button type="button" data-u="mentor@ml10.local">Use mentor</button></div></form></div></div>
+<div class="app">
+<aside id="side"><div class="lg">Machine<span style="color:var(--acc)">Watch</span><small>ML-10 · MAINTENANCE</small></div><div class="lb" style="border:0;padding-top:0">WORKSPACE</div></aside>
+<div class="mn"><header><input id="q" type="number" placeholder="Search machine ID, then press Enter…" aria-label="Search machine ID"><button id="th" aria-label="Toggle theme">◐</button><div class="av" id="av">ML</div><button id="so">Sign out</button></header>
+<main id="track">
+<section class="p" id="overview"><div class="top"><div><h1 id="gh">Good afternoon, team.</h1><div class="m" id="gs">Here is how your workshop machines are doing.</div></div>
+<div class="chips"><select id="dsel" aria-label="Replay day"></select><button>Compare: baseline</button></div></div>
+<div class="gr g2"><div class="c"><h2>Failures caught in advance</h2><div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center"><div><div class="big" id="bg"></div><p><span class="up" id="dl"></span></p><div class="m" id="vs"></div></div><svg id="ch" viewBox="0 0 520 230" style="flex:1;min-width:260px"></svg></div></div>
+<div class="c"><h2>Alerts &amp; inspection</h2><div class="cir" id="cir"></div><button class="btn" data-go="alerts">View alerts  ›</button><p class="m" style="text-align:center;font-size:13px;margin:10px 0 0">A person decides. Inspection is only a recommendation.</p></div></div>
+<div class="gr g3" id="kp"></div>
+<div class="gr g4"><div class="c"><div class="kp"><h2>Recent alerts</h2><a class="m" style="cursor:pointer" data-go="alerts">View all ›</a></div><table id="rt"></table></div><div class="c"><div class="kp"><h2>Model watch</h2><a class="m" style="cursor:pointer" data-go="models">Compare ›</a></div><table id="mw"></table></div></div></section>
+
+<section class="p" id="alerts"><div class="k">Actionable alerts</div><h2>Who needs a look first?</h2><p class="m">Offline replay of one test day. Risk is a calibrated estimate, not a certainty.</p><div id="list"></div><div class="c" style="margin:16px 0"><b>Fleet risk heatmap</b> <span class="m">(click a machine to check it; grey = held out of the model)</span><div id="hm" class="hm"></div></div><h2 style="margin-top:26px">Audit log</h2><div id="audit" class="m"></div></section>
+<section class="p" id="models"><div class="k">Test period Nov–Dec</div><h2>Baseline vs machine learning</h2><p class="m">Accuracy is misleading (about 98% of hours have no failure), so event-level metrics are used.</p><div class="c" id="mt"></div><div class="w" id="mnote"></div></section>
+<section class="p" id="schedule"><div class="k">Inspection scheduling simulation</div><h2>What if technicians are short?</h2><p class="m">Each day at 00:00 the top-risk machines are inspected, as many as technician hours allow.</p><div class="chips" id="hrs"></div><div class="chips"><label class="m">Cost per inspection <input id="ic" type="number" min="0" value="1" style="width:80px"></label><label class="m">Cost per missed fault <input id="mc" type="number" min="0" value="25" style="width:80px"></label></div><div class="gr g3" id="sg"></div><div class="c" id="sb"></div></section>
+<section class="p" id="factors"><div class="k">Key factors</div><h2>What drives the risk score?</h2><p class="m">Global feature importance from the Random Forest.</p><div class="c" id="imp"></div></section>
+<section class="p" id="evidence"><div class="k">Report evidence</div><h2>EDA, timeline, ledger, error analysis</h2><p class="m">The same figures that go into final_report.pdf.</p>
+<div class="gr g2" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><div class="c fg"><img alt="Class imbalance and failures per machine model" src="{{IMG:eda1_imbalance}}"></div><div class="c fg"><img alt="Errors before a fault" src="{{IMG:eda3_errors}}"></div></div>
+<div class="c fg"><img alt="Sensors before a fault" src="{{IMG:eda2_sensors}}"></div><div class="c fg" style="margin-top:16px"><img alt="Fault label timeline" src="{{IMG:timeline}}"></div>
+<h2 style="margin-top:24px">Feature availability ledger</h2><div class="c" style="overflow-x:auto"><table id="led"></table></div>
+<h2 style="margin-top:24px">Error analysis</h2><div id="exs"></div><div class="c fg"><img alt="Error examples" src="{{IMG:error_examples}}"></div><div class="w" id="abl"></div></section>
+<section class="p" id="safety"><div class="k">Safety, validity, limits</div><h2>Check a machine before trusting it</h2>
+<div class="chips"><input id="mid" type="number" placeholder="Machine ID" style="background:var(--side);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:9px 14px"><button id="chk">Check applicability</button></div><div id="app" class="w">Enter a machine ID to test the new-machine rule.</div>
+<div class="w">Data is simulated (Kaggle Azure predictive maintenance). Real workshops are noisier, so performance will be lower.</div>
+<div class="w">Temperature and load are random synthetic columns and are not used by any model.</div>
+<div class="w">Errors are a very strong precursor in this dataset. Validate on your own machines before relying on it.</div>
+<div class="w">Held-out machines have only a few failures, so that result is indicative only.</div>
+<div class="w">Alerts support a human decision. Nothing here guarantees that a physical failure is prevented.</div></section>
+</main></div></div>
+<div class="go"><button id="pv" aria-label="Previous">←</button><button id="nx" aria-label="Next">→</button></div>
+<script>
+const D=/*DATA*/null;const $=s=>document.getElementById(s),pc=x=>Math.round(x*100)+"%";const T=$("track");
+const V=[["overview","🏠","Overview"],["alerts","🔔","Alerts"],["models","📊","Models"],["schedule","🗓️","Schedule"],["factors","🧩","Factors"],["evidence","📎","Evidence"],["safety","🛡️","Safety"]],IDS=V.map(v=>v[0]);
+$("side").innerHTML+=V.slice(0,4).map(v=>`<a data-i="${v[0]}" data-go="${v[0]}">${v[1]} ${v[2]}</a>`).join("")+`<div class="lb">TRUST</div>`+V.slice(4).map(v=>`<a data-i="${v[0]}" data-go="${v[0]}">${v[1]} ${v[2]}</a>`).join("")+`<svg class="wv" viewBox="0 0 232 80" preserveAspectRatio="none"><path d="M0 30Q40 10 90 28T232 14V80H0Z" fill="#8fb8d8" opacity=".55"/><path d="M0 52Q60 34 120 52T232 42V80H0Z" fill="#eab84f"/></svg>`;
+const RF=D.models["Random Forest"].test,BL=D.models["Usage-age baseline"].test,days=Object.keys(D.snapshots);let day=days[days.length-1],dis={},audit=[];
+try{audit=JSON.parse(localStorage.getItem("ml10audit")||"[]")}catch(e){}
+$("dsel").innerHTML=days.map(d=>`<option value="${d}">Replay ${d}</option>`).join("");$("dsel").value=day;
+const lvl=r=>r>.7?["hi","High","Inspect now"]:r>.3?["md","Medium","Watch"]:["lo","Low","OK"];
+function drawChart(){const S=D.schedule,W=520,H=230,x=i=>50+i*(W-80)/(S.length-1),y=v=>190-v*160;let g="";
+[0,.5,1].forEach(v=>g+=`<line x1="40" x2="${W-20}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="6" y="${y(v)+4}">${pc(v)}</text>`);
+const L=(f,dash,col)=>`<polyline fill="none" stroke="${col}" stroke-width="3" ${dash?'stroke-dasharray="6 5"':""} points="${S.map((s,i)=>x(i)+","+y(f(s))).join(" ")}"/>`;
+g+=L(s=>s.random_expected_caught/s.failures,1,"var(--mut)")+L(s=>s.recall,0,"var(--acc)");
+S.forEach((s,i)=>g+=`<circle cx="${x(i)}" cy="${y(s.recall)}" r="5" fill="var(--acc)"/><text x="${x(i)-12}" y="${y(s.recall)-10}" style="fill:var(--ink);font-weight:700">${pc(s.recall)}</text><text x="${x(i)-14}" y="215">${s.capacity_h} h/day</text>`);
+$("ch").innerHTML=g+`<text x="300" y="14" style="fill:var(--acc)">● Model</text><text x="370" y="14">- - Random picking</text>`}
+function drawOv(){const s=D.snapshots[day],n={hi:0,md:0,lo:0};s.forEach(r=>n[lvl(r.risk)[0]]++);
+$("bg").textContent=pc(RF.recall);$("dl").textContent="↗ +"+Math.round((RF.recall-BL.recall)*100)+" pts";$("vs").textContent="vs "+pc(BL.recall)+" for the usage-age baseline ("+RF.events+" test failures)";
+$("cir").innerHTML=[["hi","High",n.hi],["md","Medium",n.md],["lo","Low",n.lo]].map(a=>`<div><i class="${a[0]}">${a[2]}</i>${a[1]}</div>`).join("");
+const bars=s.map(r=>`<b style="height:${8+r.risk*38}px"></b>`).join("");
+$("kp").innerHTML=[["Alerts raised",s.filter(r=>r.alert).length,"top 8 machines today"],["False alarms / day",RF.false_alarms_per_day.toFixed(1),"fleet-wide budget ≤ "+D.cfg.max_false_alarms_per_day],["Typical lead time",RF.median_lead_h+"h",D.machines+" machines monitored"]].map(a=>`<div class="c kp"><div><div class="m">${a[0]}</div><div class="big" style="font-size:32px">${a[1]}</div><div class="m" style="font-size:13px">${a[2]}</div></div><div class="bars">${bars}</div></div>`).join("");
+$("rt").innerHTML="<tr><th>Machine</th><th>Risk</th><th>Top factor</th><th>Status</th></tr>"+s.slice(0,5).map(r=>{const k=lvl(r.risk);return `<tr><td>M-${r.machine}</td><td>${pc(r.risk)}</td><td>${r.factors[0].replace(/_/g," ")}</td><td><span class="tag ${k[0]}">${k[2]}</span></td></tr>`}).join("");
+$("mw").innerHTML="<tr><th>Model</th><th>Recall</th><th>FA/day</th></tr>"+Object.entries(D.models).map(([n,v])=>`<tr><td>${n}</td><td>${pc(v.test.recall)}</td><td>${v.test.false_alarms_per_day.toFixed(1)}</td></tr>`).join("")}
+function drawAlerts(){$("list").innerHTML=D.snapshots[day].map(r=>{const k=lvl(r.risk),key=day+r.machine,off=dis[key];
+return `<div class="c kp ${off?"x":""}" style="margin:10px 0;flex-wrap:wrap;gap:10px"><div><b>Machine ${r.machine}</b> <span class="tag ${k[0]}">${k[1]} · ${pc(r.risk)}</span><div class="m">Lead time about ${RF.median_lead_h}h · ${r.factors.map(f=>f.replace(/_/g," ")).join(", ")}</div></div><div>${r.failed_next_24h?'<span class="m">Replay: failed within 24h </span>':""}<button data-o="${key}">${off?"Restore":"Override"}</button></div></div>`}).join("")}
+function drawAudit(){$("audit").innerHTML=audit.length?audit.slice(-6).reverse().map(a=>`<div>${a}</div>`).join(""):"No overrides yet."}
+const M=Object.entries(D.models),mrow=(l,f,fm)=>`<div style="margin:12px 0"><b>${l}</b>`+M.map(([n,v])=>`<div class="row"><span>${n}</span><span class="t"><i style="width:${f(v)*100}%"></i></span><span>${fm(v)}</span></div>`).join("")+`</div>`;
+$("mt").innerHTML=mrow("Event recall (failures caught)",v=>v.test.recall,v=>pc(v.test.recall))+mrow("Precision of alerts",v=>v.test.precision,v=>pc(v.test.precision))+mrow("False alarms per day (lower is better)",v=>Math.min(v.test.false_alarms_per_day/3,1),v=>v.test.false_alarms_per_day.toFixed(2));
+$("mnote").textContent=`Thresholds were tuned on validation to stay within ${D.cfg.max_false_alarms_per_day} false alarms/day. The baseline catches only ${pc(BL.recall)} of ${RF.events} test failures.`;
+let cap=D.cfg.technician_hours_per_day;
+const cs=x=>x.inspections_per_day*D.days*(+$("ic").value||0)+x.missed*(+$("mc").value||0);
+function drawSched(){$("hrs").innerHTML=D.schedule.map(s=>`<button class="${s.capacity_h==cap?"on":""}" data-h="${s.capacity_h}">${s.capacity_h} h/day</button>`).join("");const s=D.schedule.find(x=>x.capacity_h==cap);
+$("sg").innerHTML=[[s.inspections_per_day,"inspections per day"],[s.caught+"/"+s.failures,"failures caught"],[cs(s),"cost units · "+s.missed+" missed"]].map(a=>`<div class="c"><div class="big">${a[0]}</div><div class="m">${a[1]}</div></div>`).join("");
+$("sb").innerHTML=D.schedule.map(x=>`<div class="row"><span>${x.capacity_h} h/day</span><span class="t"><i style="width:${x.recall*100}%;${x.capacity_h==cap?"":"opacity:.4"}"></i></span><span>${pc(x.recall)} · ${cs(x)} cost units</span></div>`).join("")}
+const im=Object.entries(D.importance),mx=im[0][1];$("imp").innerHTML=im.map(([k,v])=>`<div class="row"><span>${k.replace(/_/g," ")}</span><span class="t"><i style="width:${v/mx*100}%"></i></span><span>${(v*100).toFixed(0)}%</span></div>`).join("");
+function check(){const m=+$("mid").value,ok=D.train_machines.includes(m);$("app").style.borderLeftColor=ok?"var(--lo)":"var(--hi)";$("app").textContent=ok?"Machine "+m+" has enough history. The risk is an estimate, not a guarantee.":"Applicability limited: no failure history for machine "+(m||"?")+". This is not a certain prediction, so use manual inspection rules."}
+$("chk").onclick=check;
+let cur=0;const go=i=>{i=Math.max(0,Math.min(IDS.length-1,i));T.scrollTo({left:i*T.clientWidth})};
+function sync(){cur=Math.round(T.scrollLeft/T.clientWidth);document.querySelectorAll("aside a").forEach(a=>a.classList.toggle("on",a.dataset.i==IDS[cur]));if(location.hash!="#"+IDS[cur])history.replaceState(null,"","#"+IDS[cur])}
+document.addEventListener("click",e=>{const h=e.target.closest("[data-m]");if(h){$("mid").value=h.dataset.m;check();return go(IDS.indexOf("safety"))}const g=e.target.closest("[data-go]");if(g)return go(IDS.indexOf(g.dataset.go));const b=e.target.closest("button");if(!b)return;
+if(b.dataset.h){cap=+b.dataset.h;drawSched()}if(b.dataset.o){const k=b.dataset.o;dis[k]=!dis[k];audit.push(new Date().toLocaleTimeString()+" · "+(U?U.n:"?")+" · "+(dis[k]?"override":"restore")+" machine "+k.slice(10)+" on "+k.slice(0,10));try{localStorage.setItem("ml10audit",JSON.stringify(audit))}catch(x){}drawAlerts();drawAudit()}});
+$("dsel").onchange=e=>{day=e.target.value;drawOv();drawAlerts();drawHeat()};$("ic").oninput=$("mc").oninput=drawSched;
+$("q").onkeydown=e=>{if(e.key=="Enter"&&$("q").value){$("mid").value=$("q").value;check();go(IDS.indexOf("safety"))}};
+$("th").onclick=()=>{const r=document.documentElement,l=matchMedia("(prefers-color-scheme:light)").matches,now=r.dataset.theme||(l?"light":"dark");r.dataset.theme=now=="dark"?"light":"dark"};
+T.addEventListener("scroll",()=>{clearTimeout(T.t);T.t=setTimeout(sync,60)});
+T.addEventListener("wheel",e=>{const p=T.children[cur];if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&p.scrollHeight<=p.clientHeight+2){e.preventDefault();T.scrollBy({left:e.deltaY*2})}},{passive:false});
+addEventListener("keydown",e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key=="ArrowRight")go(cur+1);if(e.key=="ArrowLeft")go(cur-1)});
+$("nx").onclick=()=>go(cur+1);$("pv").onclick=()=>go(cur-1);addEventListener("hashchange",()=>{const i=IDS.indexOf(location.hash.slice(1));if(i>=0&&i!=cur)go(i)});addEventListener("resize",()=>go(cur));
+function drawHeat(){const f=(D.fleet||{})[day]||{};$("hm").innerHTML=Array.from({length:100},(_,i)=>{const m=i+1,r=f[m];if(r===undefined)return `<i style="background:var(--line);color:var(--mut)" title="Machine ${m}: held out of the model">${m}</i>`;const k=lvl(r);return `<i data-m="${m}" class="${k[0]}" style="opacity:${r>.3?1:.55};cursor:pointer" title="Machine ${m}: risk ${pc(r)}">${m}</i>`}).join("")}
+function drawEvidence(){const E=D.evidence;$("led").innerHTML="<tr><th>Feature</th><th>Source</th><th>Window</th><th>Known at t?</th><th>Used?</th></tr>"+E.ledger.map(r=>"<tr>"+r.map(c=>`<td>${c}</td>`).join("")+"</tr>").join("");
+$("exs").innerHTML=E.examples.map((e,i)=>`<div class="c" style="margin:10px 0"><b>${i+1}. ${e.type}</b> <span class="m">· machine ${e.machine} · ${e.time}</span><div>${e.what_happened}</div><div class="m">Why: ${e.why}</div></div>`).join("");
+const a=E.ablation_no_errors;$("abl").textContent=`Ablation: without any error features the model still catches ${a.caught}/${a.events} faults at ${a.false_alarms_per_day.toFixed(2)} false alarms/day, so this simulated dataset is easy. Expect lower scores on real machines.`}
+drawChart();drawOv();drawAlerts();drawAudit();drawSched();drawHeat();drawEvidence();
+{const i=IDS.indexOf(location.hash.slice(1));T.style.scrollBehavior="auto";T.scrollLeft=Math.max(i,0)*T.clientWidth;T.style.scrollBehavior="";sync()}
+
+/* login (front-end demo only) */
+const USERS={"technician@ml10.local":{n:"Tech",r:"Technician"},"mentor@ml10.local":{n:"Mentor",r:"Mentor"}},PASS="ml10demo";
+let U=null,fails=0,lock=0;const st=(k,v)=>{try{v===undefined?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}},gt=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}};
+function enter(e){U=USERS[e];$("lg").classList.add("off");const h=new Date().getHours();$("gh").textContent=(h<12?"Good morning, ":h<18?"Good afternoon, ":"Good evening, ")+U.n+".";$("gs").textContent="Signed in as "+U.r+". Here is how your workshop machines are doing.";$("av").textContent=U.n.slice(0,2).toUpperCase()}
+$("lf").onsubmit=ev=>{ev.preventDefault();const e=$("em").value.trim().toLowerCase(),now=Date.now();
+if(now<lock){$("er").textContent="Too many attempts. Try again in "+Math.ceil((lock-now)/1000)+" s.";return}
+if(!e||!$("pw").value){$("er").textContent="Enter both email and password.";return}
+if(USERS[e]&&$("pw").value===PASS){fails=0;$("er").textContent="";st("ml10user",e);try{$("rm").checked?localStorage.setItem("ml10email",e):localStorage.removeItem("ml10email")}catch(x){}$("pw").value="";enter(e)}
+else{fails++;$("er").textContent=fails>=5?"Too many attempts. Locked for 30 s.":"Incorrect email or password.";if(fails>=5){lock=now+30000;fails=0}const c=$("lf");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}};
+$("sp").onclick=()=>{const p=$("pw"),h=p.type=="password";p.type=h?"text":"password";$("sp").textContent=h?"Hide":"Show"};
+$("so").onclick=()=>{st("ml10user");U=null;$("lg").classList.remove("off");$("em").focus()};
+document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{$("em").value=b.dataset.u;$("pw").value=PASS;$("er").textContent=""});
+try{const m=localStorage.getItem("ml10email");if(m){$("em").value=m;$("rm").checked=true}}catch(e){}
+{const u=gt("ml10user");if(u&&USERS[u])enter(u);else $("em").focus()}
+</script></body></html>
